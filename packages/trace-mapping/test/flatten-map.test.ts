@@ -162,4 +162,26 @@ describe('FlattenMap', () => {
       new FlattenMap(decodedMap);
     });
   });
+
+  it('preserves the outer clipping column when a nested sibling starts on a later line', () => {
+    const leaf = { version: 3 as const, sources: [], names: [], mappings: 'A;G,C' };
+    const nested: SectionedSourceMap = {
+      version: 3,
+      sections: [
+        {
+          offset: { line: 0, column: 2 },
+          map: {
+            version: 3,
+            sections: [
+              { offset: { line: 0, column: 0 }, map: leaf },
+              { offset: { line: 2, column: 0 }, map: leaf },
+            ],
+          },
+        },
+        { offset: { line: 1, column: 4 }, map: { ...leaf, mappings: 'A' } },
+      ],
+    };
+
+    assert.deepEqual(decodedMappings(new FlattenMap(nested)), [[[2]], [[3], [4]]]);
+  });
 });

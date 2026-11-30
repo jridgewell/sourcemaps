@@ -103,9 +103,9 @@ function recurse(
     // stopLine and stopColumn.
     let sl = stopLine;
     let sc = stopColumn;
-    if (i + 1 < sections.length) {
-      const nextOffset = sections[i + 1].offset;
-      sl = Math.min(stopLine, lineOffset + nextOffset.line);
+    const nextOffset = sections[i + 1]?.offset;
+    if (nextOffset && lineOffset + nextOffset.line <= stopLine) {
+      sl = lineOffset + nextOffset.line;
       sc = columnOffset + nextOffset.column;
 
       // If the next section starts on the same line as the recursive stopLine, then we need to
