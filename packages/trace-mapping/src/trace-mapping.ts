@@ -344,9 +344,10 @@ export function originalPositionFor(
     if (segment == null) return OMapping(null, null, null, null);
   }
 
-  const { names, resolvedSources } = map;
+  const { names, resolvedSources, sources } = map;
+  const sourceIndex = segment[SOURCES_INDEX];
   return OMapping(
-    resolvedSources[segment[SOURCES_INDEX]],
+    sources[sourceIndex] === null ? null : resolvedSources[sourceIndex],
     segment[SOURCE_LINE] + 1,
     segment[SOURCE_COLUMN],
     segment.length === 5 ? names[segment[NAMES_INDEX]] : null,
@@ -499,7 +500,7 @@ function clone<T extends string | readonly SourceMapSegment[][]>(
  */
 function OMapping(source: null, line: null, column: null, name: null): InvalidOriginalMapping;
 function OMapping(
-  source: string,
+  source: string | null,
   line: number,
   column: number,
   name: string | null,
