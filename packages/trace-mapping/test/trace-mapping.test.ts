@@ -457,6 +457,24 @@ describe('TraceMap', () => {
   describe('encoded source map', testSuite(encodedMap));
   describe('json encoded source map', testSuite(JSON.stringify(encodedMap)));
 
+  it('preserves null sources in original positions', () => {
+    const map = new TraceMap({
+      version: 3,
+      sources: [null, '', 'input.js'],
+      names: [],
+      mappings: 'AAAA;ACAA;ACAA',
+    });
+
+    for (const [index, source] of map.sources.entries()) {
+      assert.deepEqual(originalPositionFor(map, { line: index + 1, column: 0 }), {
+        source,
+        line: 1,
+        column: 0,
+        name: null,
+      });
+    }
+  });
+
   describe('unordered mappings', () => {
     const mappings = decodedMap.mappings.map((line) => {
       return line.slice().reverse();
