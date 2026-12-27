@@ -87,6 +87,25 @@ describe('scopes proposal', () => {
           ],
         ],
       },
+      {
+        encoded: ['AACA,KU,CACA,IU'],
+        decoded: [[init([0, 0, 5, 10, 1], { vars: [] }), init([6, 0, 10, 10, 1], { vars: [] })]],
+      },
+      {
+        encoded: ['AACA,KU,AYCA,GA'],
+        decoded: [[init([0, 0, 5, 10, 1], { vars: [] }), init([5, 12, 8, 0, 1], { vars: [] })]],
+      },
+      {
+        encoded: ['AACCACE,CEECGI,EI,EC,EACCKM,CIECOQS,EE,EC'],
+        decoded: [
+          [
+            init([0, 0, 5, 1, 1, 0], { vars: [1, 2] }),
+            init([1, 2, 3, 4, 2, 3], { vars: [4] }),
+            init([7, 0, 12, 1, 1, 5], { vars: [6] }),
+            init([8, 4, 10, 2, 2, 7], { vars: [8, 9] }),
+          ],
+        ],
+      },
     ];
 
     const filtered = tests.filter((test) => {
