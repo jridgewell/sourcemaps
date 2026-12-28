@@ -1,5 +1,5 @@
 import remapping from '../../src/remapping';
-import { type EncodedSourceMap } from '../../src/types';
+import { type DecodedSourceMap, type EncodedSourceMap } from '../../src/types';
 import assert from 'node:assert/strict';
 
 function stripUndefined(value: object) {
@@ -59,6 +59,42 @@ describe('remapping', () => {
     const map = remapping(maps, () => null);
 
     assert.deepEqual(stripUndefined(map), translatedMap);
+  });
+
+  it('treats negative source lines as unmapped during remapping', () => {
+    const youngestMap: DecodedSourceMap = {
+      version: 3,
+      file: 'out.js',
+      sources: ['bundle.js'],
+      names: [],
+      mappings: [
+        [
+          [0, 0, 0, 0],
+          [4, 0, -1, 0],
+          [8, 0, 1, 0],
+        ],
+      ],
+    };
+    const encodedYoungestMap: EncodedSourceMap = {
+      ...youngestMap,
+      mappings: 'AAAA,IADA,IAEA',
+    };
+    const olderMap: DecodedSourceMap = {
+      version: 3,
+      sources: ['orig.js'],
+      sourcesContent: ['line0\nline1'],
+      names: [],
+      mappings: [[[0, 0, 0, 0]], [[0, 0, 1, 0]]],
+    };
+
+    const decoded = remapping([youngestMap, olderMap], () => null, { decodedMappings: true });
+    assert.deepEqual(decoded.mappings, [[[0, 0, 0, 0], [4], [8, 0, 1, 0]]]);
+    assert.deepEqual(decoded.sources, ['orig.js']);
+
+    const fromEncoded = remapping([encodedYoungestMap, olderMap], () => null, {
+      decodedMappings: true,
+    });
+    assert.deepEqual(fromEncoded.mappings, [[[0, 0, 0, 0], [4], [8, 0, 1, 0]]]);
   });
 
   it('resolves sourcemaps realtive to sourceRoot', () => {

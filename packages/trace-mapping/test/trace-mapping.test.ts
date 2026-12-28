@@ -228,6 +228,11 @@ describe('TraceMap', () => {
         const { mappings } = decodedMap;
         const tracer = new TraceMap(map);
 
+        // Negative lines are out of range and must return null without mutating memo state.
+        assert.equal(traceSegment(tracer, -1, 0), null);
+        assert.equal(traceSegment(tracer, -100, 0), null);
+        assert.equal(traceSegment(tracer, mappings.length, 0), null);
+
         // This comes before any segment on line 2, but importantly there are segments on line 1. If
         // binary searchign returns the last segment of line 1, we've failed.
         assert.equal(traceSegment(tracer, 1, 0), null);
@@ -246,6 +251,10 @@ describe('TraceMap', () => {
             }
           }
         }
+
+        // Negative line after positive-line lookups should still return null and preserve memo.
+        assert.equal(traceSegment(tracer, -1, 0), null);
+        assert.deepEqual(traceSegment(tracer, 0, 0), mappings[0][0]);
       });
 
       it('originalPositionFor', () => {
@@ -617,6 +626,10 @@ describe('TraceMap', () => {
       return () => {
         it('traceSegment', () => {
           const tracer = new TraceMap(map);
+
+          // Negative lines are out of range even when line 0 starts with a range mapping.
+          assert.equal(traceSegment(tracer, -1, 0), null);
+          assert.equal(traceSegment(tracer, -1, 10), null);
 
           // Exact match
           assert.deepEqual(traceSegment(tracer, 0, 0), [0, 0, 0, 0]);

@@ -98,6 +98,23 @@ describe('MapSource', () => {
       assert.deepEqual(traced.mappings, [[[0, 0, 0, 0, 0], [0]]]);
     });
 
+    it('treats negative source lines as unmapped and preserves neighboring mappings', () => {
+      const map = {
+        ...baseMap,
+        mappings: [
+          [
+            [0, 0, 0, 4],
+            [4, 0, -1, 0],
+            [8, 0, 1, 1],
+          ],
+        ],
+      } satisfies DecodedSourceMap;
+
+      const tree = MapSource(new TraceMap(map), [child]);
+      const traced = toDecodedMap(traceMappings(tree));
+      assert.deepEqual(traced.mappings, [[[0, 0, 1, 1], [4], [8, 0, 0, 0, 0]]]);
+    });
+
     it('traces name if segment is 5-length', () => {
       const sourceIndex = 0;
       const line = 0;
@@ -292,6 +309,11 @@ describe('MapSource', () => {
 
     it('returns empty mappings if line is longer than mapping lines', () => {
       const { mappings } = tracePosition(tree, 10, 0, '');
+      assert.deepEqual(mappings, []);
+    });
+
+    it('returns empty mappings if line is negative', () => {
+      const { mappings } = tracePosition(tree, -1, 0, '');
       assert.deepEqual(mappings, []);
     });
 
