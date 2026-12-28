@@ -552,6 +552,7 @@ function traceSegmentInternal<T extends SourceMapSegment | ReverseSegment>(
   column: number,
   bias: Bias,
 ): T | null {
+  if (line < 0) return null;
   const segments = line < lines.length ? lines[line] : [];
   let index = memoizedBinarySearchSegments(segments, column, memo, line);
   if (bsFound) {
