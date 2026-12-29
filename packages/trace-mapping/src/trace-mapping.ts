@@ -427,7 +427,7 @@ export function sourceContentFor(map: TraceMap, source: string): string | null {
   const { sourcesContent } = map;
   if (sourcesContent == null) return null;
   const index = sourceIndex(map, source);
-  return index === -1 ? null : sourcesContent[index];
+  return index === -1 ? null : (sourcesContent[index] ?? null);
 }
 
 /**
