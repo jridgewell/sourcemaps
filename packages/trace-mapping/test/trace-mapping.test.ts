@@ -138,6 +138,12 @@ describe('TraceMap', () => {
             assert.equal(sourceContentFor(tracer, 'foobar'), null);
           });
 
+          it('returns null if sourcesContent is shorter than sources', () => {
+            const tracer = new TraceMap(replaceField(map, 'sourcesContent', []));
+            const source = tracer.sources[0]!;
+            assert.equal(sourceContentFor(tracer, source), null);
+          });
+
           it('returns sourceContent for source', () => {
             const tracer = new TraceMap(map);
             const source = tracer.sources[0]!;
